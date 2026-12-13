@@ -4340,7 +4340,7 @@
               <article class="ev" data-ev="mayra" style="--bg:#24080e;--ink:#fff7e6;--acc:#f1d08a">
                 <div class="mayra-bg" aria-hidden="true"><img class="mayra-amb" src="../assets/mayara-img.jpeg" alt=""
                     loading="lazy"><img class="mayra-still" src="../assets/mayara-img.jpeg" alt="" loading="lazy"><video
-                    class="mayra-vid" autoplay loop muted playsinline preload="auto" poster="../assets/mayara-img.jpeg">
+                    class="mayra-vid" autoplay loop muted playsinline webkit-playsinline disablepictureinpicture controlsList="nodownload noplaybackrate" preload="auto" poster="../assets/mayara-img.jpeg">
                     <source src="../assets/mayara.mp4" type="video/mp4">
                   </video></div>
                 <div class="lace" aria-hidden="true"><svg class="lc lc-tr">
@@ -5186,7 +5186,7 @@
       };
       addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(upd) } }, { passive: true });
       addEventListener('resize', upd); upd();
-      if (!calm) { document.querySelectorAll('.mayra-vid,.ev-vid,.baarat-vid').forEach(v => { const r = parseFloat(v.dataset.rate || 1); const setR = () => { if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } }; v.loop = true; setR(); v.addEventListener('loadedmetadata', setR); v.addEventListener('play', setR); v.addEventListener('ended', () => { v.currentTime = 0; setR(); v.play().catch(() => { }) }); new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setR(); v.play().catch(() => { }) } }), { threshold: .05 }).observe(v) }) }
+      if (!calm) { const vids = [...document.querySelectorAll('.mayra-vid,.ev-vid,.baarat-vid')]; const startV = v => { const r = parseFloat(v.dataset.rate || 1); if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.removeAttribute('controls'); v.play().catch(() => { }) }; vids.forEach(v => { const r = parseFloat(v.dataset.rate || 1); const setR = () => { if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } }; const mark = () => { if (!v.paused && v.readyState >= 2) v.classList.add('playing') }; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; setR(); v.addEventListener('loadedmetadata', setR); v.addEventListener('playing', () => { setR(); mark() }); v.addEventListener('timeupdate', mark); v.addEventListener('pause', () => { if (!document.hidden && v.ended) startV(v); else if (v.paused) v.classList.remove('playing') }); v.addEventListener('ended', () => { v.currentTime = 0; startV(v) }); new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) startV(v) }), { threshold: .05 }).observe(v); startV(v) }); const vEvs = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'pointerup', 'click', 'keydown']; const unlockV = () => { vids.forEach(startV); if (vids.every(v => !v.paused)) vEvs.forEach(n => removeEventListener(n, unlockV, true)) }; vEvs.forEach(n => addEventListener(n, unlockV, true)) }
     })();
   </script>
 
@@ -5402,6 +5402,32 @@
       .music-tip {
         animation: none
       }
+    }
+
+    video::-webkit-media-controls,
+    video::-webkit-media-controls-enclosure,
+    video::-webkit-media-controls-panel,
+    video::-webkit-media-controls-play-button,
+    video::-webkit-media-controls-start-playback-button,
+    video::-webkit-media-controls-overlay-play-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important
+    }
+
+    .mayra-vid,
+    .ev-vid,
+    .baarat-vid {
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none
+    }
+
+    .mayra-vid.playing,
+    .ev-vid.playing,
+    .baarat-vid.playing {
+      opacity: 1
     }
   </style>
   <div class="music-wrap">

@@ -1887,20 +1887,19 @@
       }
     }
 
-    /* Nanihaal ki Mithaas (groom): full-slide looping video at 2x speed */
-    .ev[data-ev="mayra"] .mayra-g-bg {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-      background: #24080e;
-      transform: scale(1.04);
-      transition: transform 1s cubic-bezier(.2, .7, .3, 1)
+    /* Nanihaal ki Mithaas (groom): light lotus-cream start background with video playing below and merging softly */
+    .ev[data-ev="mayra"] {
+      background:
+        radial-gradient(ellipse 82% 58% at 50% 68%, #eec4cf70 0%, #fae1e640 50%, #0000 78%),
+        url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22340%22 height=%22300%22 viewBox=%220 0 340 300%22%3E%3Cg transform=%22translate(85 70)%22%3E%3Cg fill=%22none%22 stroke=%22%23f7cfdd%22 stroke-width=%222.2%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 0C-7-7-7-17 0-25 7-17 7-7 0 0Z%22/%3E%3Cpath d=%22M-2 0C-11-3-16-11-15-20-7-17-3-9-2 0Z%22/%3E%3Cpath d=%22M2 0C11-3 16-11 15-20 7-17 3-9 2 0Z%22/%3E%3Cpath d=%22M-4 1C-13 2-21-2-24-8-16-9-9-6-4 1Z%22/%3E%3Cpath d=%22M4 1C13 2 21-2 24-8 16-9 9-6 4 1Z%22/%3E%3Cpath d=%22M-17 3C-8 7 8 7 17 3%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(255 220)%22%3E%3Cg fill=%22none%22 stroke=%22%23f7cfdd%22 stroke-width=%222.2%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 0C-7-7-7-17 0-25 7-17 7-7 0 0Z%22/%3E%3Cpath d=%22M-2 0C-11-3-16-11-15-20-7-17-3-9-2 0Z%22/%3E%3Cpath d=%22M2 0C11-3 16-11 15-20 7-17 3-9 2 0Z%22/%3E%3Cpath d=%22M-4 1C-13 2-21-2-24-8-16-9-9-6-4 1Z%22/%3E%3Cpath d=%22M4 1C13 2 21-2 24-8 16-9 9-6 4 1Z%22/%3E%3Cpath d=%22M-17 3C-8 7 8 7 17 3%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/340px 300px,
+        #fbf7ef
     }
 
-    .ev[data-ev="mayra"].in .mayra-g-bg {
-      transform: scale(1)
+    .ev[data-ev="mayra"] .ev-fig {
+      max-width: min(94vw, 620px);
+      height: clamp(300px, 56svh, 500px);
+      margin-top: 16px;
+      transform: none
     }
 
     .ev[data-ev="mayra"] .mayra-g-still,
@@ -1909,23 +1908,28 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: 50% 44%;
-      display: block
+      object-fit: contain;
+      object-position: 50% 50%;
+      display: block;
+      -webkit-mask:
+        linear-gradient(180deg, #0000 0%, #000 12%, #000 88%, #0000 100%),
+        linear-gradient(90deg, #0000 0%, #000 10%, #000 90%, #0000 100%);
+      -webkit-mask-composite: source-in;
+      mask:
+        linear-gradient(180deg, #0000 0%, #000 12%, #000 88%, #0000 100%),
+        linear-gradient(90deg, #0000 0%, #000 10%, #000 90%, #0000 100%);
+      mask-composite: intersect;
+      transition: opacity .35s ease
     }
 
-    .ev[data-ev="mayra"] .mayra-g-bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(180deg, #26050ce0 0%, #26050c94 26%, #0000 50%)
+    .ev[data-ev="mayra"] .ev-fig:has(.baarat-vid.playing) .mayra-g-still {
+      opacity: 0
     }
 
     .ev[data-ev="mayra"] .ev-txt {
       position: relative;
       z-index: 2;
-      text-shadow: 0 2px 16px #140206f0, 0 1px 4px #000c
+      text-shadow: 0 1px 0 #fff7ea99
     }
 
     .ev[data-ev="mayra"] .lace {
@@ -2033,14 +2037,26 @@
       }
     }
 
-    /* Baarat Bash: full-screen looping video, unmasked (not merged with bg) */
+    /* Baarat Bash: brighter blurred backdrop with groom and white horse visible cleanly */
     .ev[data-ev="baarat"] .baarat-bg {
       position: absolute;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background: #1c0b07
+      background: #faecd4
+    }
+
+    .ev[data-ev="baarat"] .baarat-amb {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      object-fit: cover;
+      filter: blur(22px) brightness(1.12) saturate(1.16);
+      opacity: .92;
+      transform: translateZ(0);
+      display: block
     }
 
     .ev[data-ev="baarat"] .baarat-still,
@@ -2049,9 +2065,16 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: 50% 46%;
-      display: block
+      object-fit: contain;
+      object-position: 50% 62%;
+      display: block;
+      -webkit-mask: linear-gradient(180deg, #0000 0%, #000 6%, #000 94%, #0000 100%);
+      mask: linear-gradient(180deg, #0000 0%, #000 6%, #000 94%, #0000 100%);
+      transition: opacity .35s ease
+    }
+
+    .ev[data-ev="baarat"] .baarat-bg:has(.baarat-vid.playing) .baarat-still {
+      opacity: 0
     }
 
     .ev[data-ev="baarat"] .baarat-bg::after {
@@ -2059,13 +2082,13 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, #180603db 0%, #1806038c 25%, #0000 48%)
+      background: linear-gradient(180deg, #fff8ecbf 0%, #fff8ec4d 24%, #0000 44%)
     }
 
     .ev[data-ev="baarat"] .ev-txt {
       position: relative;
       z-index: 2;
-      text-shadow: 0 2px 16px #100302f0, 0 1px 4px #000c
+      text-shadow: 0 1px 12px #fff8ecfa, 0 1px 3px #fff
     }
 
     @media (prefers-reduced-motion:reduce) {
@@ -4315,12 +4338,7 @@
           </div>
           <div class="ev-scene">
             <div class="ev-pin">
-              <article class="ev" data-ev="mayra" style="--bg:#24080e;--ink:#fff7e6;--acc:#f1d08a">
-                <div class="mayra-g-bg" aria-hidden="true"><img class="mayra-g-still"
-                    src="../assets/ev-nanihaal.png?v=3" alt="" loading="lazy"><video class="baarat-vid" autoplay loop
-                    muted playsinline preload="auto" poster="../assets/ev-nanihaal.png?v=3" data-rate="2">
-                    <source src="../assets/mayara-groom.mp4" type="video/mp4">
-                  </video></div>
+              <article class="ev" data-ev="mayra" style="--bg:#fbf7ef;--ink:#5a121c;--acc:#b85c28">
                 <div class="lace" aria-hidden="true"><svg class="lc lc-tr">
                     <use href="#lace" />
                   </svg><svg class="lc lc-bl">
@@ -4331,7 +4349,14 @@
                   <h3 class="ev-name rv">Nanihaal ki Mithaas</h3>
                   <p class="ev-sub rv">Mayra</p>
                 </div>
-                <div class="ev-fig" aria-hidden="true"></div>
+                <div class="ev-fig" aria-hidden="true">
+                  <div class="fig-in"><img class="mayra-g-still" src="../assets/ev-nanihaal.png?v=3" alt=""
+                      loading="lazy"><video class="baarat-vid" autoplay loop muted playsinline webkit-playsinline
+                      disablepictureinpicture controlsList="nodownload noplaybackrate" preload="auto"
+                      data-rate="2">
+                      <source src="../assets/mayara-groom.mp4" type="video/mp4">
+                    </video></div>
+                </div>
                 <svg class="ev-line" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
                   <path class="o" d="M0 140V50C0 27 37 19 50 0C63 19 100 27 100 50V140Z" />
                   <path class="i" d="M3.2 136.8V51C3.2 30 39 22.5 50 5.5C61 22.5 96.8 30 96.8 51V136.8Z" />
@@ -4341,9 +4366,10 @@
           </div>
           <div class="ev-scene">
             <div class="ev-pin">
-              <article class="ev" data-ev="baarat" style="--bg:#1c0b07;--ink:#fff7e6;--acc:#f1d08a">
-                <div class="baarat-bg" aria-hidden="true"><img class="baarat-still" src="../assets/ev-baraat-bash.jpg"
-                    alt="" loading="lazy"><video class="baarat-vid" autoplay loop muted playsinline preload="auto"
+              <article class="ev" data-ev="baarat" style="--bg:#faecd4;--ink:#5a150c;--acc:#c46a18">
+                <div class="baarat-bg" aria-hidden="true"><img class="baarat-amb" src="../assets/ev-baraat-bash.jpg"
+                    alt="" loading="lazy"><img class="baarat-still" src="../assets/ev-baraat-bash.jpg"
+                    alt="" loading="lazy"><video class="baarat-vid" autoplay loop muted playsinline webkit-playsinline disablepictureinpicture controlsList="nodownload noplaybackrate" preload="auto"
                     poster="../assets/ev-baraat-bash.jpg">
                     <source src="../assets/baarat.mp4" type="video/mp4">
                   </video></div>
@@ -5142,7 +5168,7 @@
       };
       addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(upd) } }, { passive: true });
       addEventListener('resize', upd); upd();
-      if (!calm) { document.querySelectorAll('.mayra-vid,.ev-vid,.baarat-vid').forEach(v => { const r = parseFloat(v.dataset.rate || 1); const setR = () => { if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } }; v.loop = true; setR(); v.addEventListener('loadedmetadata', setR); v.addEventListener('play', setR); v.addEventListener('ended', () => { v.currentTime = 0; setR(); v.play().catch(() => { }) }); new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setR(); v.play().catch(() => { }) } }), { threshold: .05 }).observe(v) }) }
+      if (!calm) { const vids = [...document.querySelectorAll('.mayra-vid,.ev-vid,.baarat-vid')]; const startV = v => { const r = parseFloat(v.dataset.rate || 1); if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.removeAttribute('controls'); v.play().catch(() => { }) }; vids.forEach(v => { const r = parseFloat(v.dataset.rate || 1); const setR = () => { if (r !== 1) { v.defaultPlaybackRate = r; v.playbackRate = r } }; const mark = () => { if (!v.paused && v.readyState >= 2) v.classList.add('playing') }; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; setR(); v.addEventListener('loadedmetadata', setR); v.addEventListener('playing', () => { setR(); mark() }); v.addEventListener('timeupdate', mark); v.addEventListener('pause', () => { if (!document.hidden && v.ended) startV(v); else if (v.paused) v.classList.remove('playing') }); v.addEventListener('ended', () => { v.currentTime = 0; startV(v) }); new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) startV(v) }), { threshold: .05 }).observe(v); startV(v) }); const vEvs = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'pointerup', 'click', 'keydown']; const unlockV = () => { vids.forEach(startV); if (vids.every(v => !v.paused)) vEvs.forEach(n => removeEventListener(n, unlockV, true)) }; vEvs.forEach(n => addEventListener(n, unlockV, true)) }
     })();
   </script>
 
@@ -5358,6 +5384,32 @@
       .music-tip {
         animation: none
       }
+    }
+
+    video::-webkit-media-controls,
+    video::-webkit-media-controls-enclosure,
+    video::-webkit-media-controls-panel,
+    video::-webkit-media-controls-play-button,
+    video::-webkit-media-controls-start-playback-button,
+    video::-webkit-media-controls-overlay-play-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important
+    }
+
+    .mayra-vid,
+    .ev-vid,
+    .baarat-vid {
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none
+    }
+
+    .mayra-vid.playing,
+    .ev-vid.playing,
+    .baarat-vid.playing {
+      opacity: 1
     }
   </style>
   <div class="music-wrap">
