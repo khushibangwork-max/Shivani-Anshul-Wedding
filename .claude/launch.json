@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"invite","runtimeExecutable":"/bin/sh","runtimeArgs":["-c","cd /private/tmp/claude-501/s/474067728638/scratchpad/serve && exec python3 -m http.server 8765 --bind 127.0.0.1"],"port":8765}]}
