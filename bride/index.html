@@ -3429,6 +3429,55 @@
       animation: bob 1.6s ease-in-out infinite
     }
 
+    #mahalHint {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(18px, 3.6vh, 32px);
+      transform: translate(-50%, 10px);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: clamp(10px, 1.45vh, 12px);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: #7c1c11;
+      background: rgba(251, 247, 239, .88);
+      border: 1px solid #d9b45a99;
+      box-shadow: 0 4px 16px #5a120b24;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity .6s ease, transform .6s ease
+    }
+
+    #mahalHint.on {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto
+    }
+
+    #mahalHint i {
+      display: inline-block;
+      font-style: normal;
+      font-size: 1.3em;
+      line-height: 1;
+      animation: bob 1.6s ease-in-out infinite
+    }
+
+    @media (max-width:640px) {
+      #mahalHint {
+        bottom: max(70px, calc(env(safe-area-inset-bottom) + 68px))
+      }
+    }
+
     @keyframes bob {
       50% {
         transform: translateY(.8vh)
@@ -3479,6 +3528,7 @@
 
       #rays,
       #hint i,
+      #mahalHint i,
       .sw,
       #dreamSky,
       #dreamGlow,
@@ -3541,6 +3591,7 @@
     </div>
     <div class="layer" id="flash"></div>
     <div class="layer" id="poppers" aria-hidden="true"></div>
+    <div id="mahalHint" role="button" tabindex="0">Scroll down to continue<i aria-hidden="true">&#8964;</i></div>
   </main>
 
   <div id="content">
@@ -4684,17 +4735,25 @@
       <p class="cl-fam">Chhaparwal Family</p>
       <div class="cl-credits">
         <div class="cl-g">
+          <h4>Under the Blessing of</h4>
+          <p>Omprakash &amp; Parvati Chhaparwal</p>
+        </div>
+        <div class="cl-g">
           <h4>Best Regards</h4>
-          <p>Omprakashji, Satyanarayanji, Krishnagopalji, Rajgopalji Chhaparwal and Family</p>
+          <p>Satyanarayan, Krishnagopal, Rajgopal &amp; Chhaparwal Family</p>
           <p class="cl-place">Ichalkaranji, Mumbai</p>
         </div>
         <div class="cl-g">
-          <h4>Special Invitation</h4>
-          <p>Sarvesh, Rajat, Raghav, Ishan</p>
+          <h4>Special Invite</h4>
+          <p>Sarvesh, Rajat, Raghav, Ishan Chhaparwal</p>
         </div>
         <div class="cl-g">
           <h4>Mithi Manuvar</h4>
-          <p>Prerna Chhaparwal</p>
+          <p>Asha, Bhumika, Prerna Chhaparwal</p>
+        </div>
+        <div class="cl-g">
+          <h4>With Divine Blessing of</h4>
+          <p>Late Smt. Archan Chhaparwal</p>
         </div>
         <div class="cl-g">
           <h4>Nanihal Paksh</h4>
@@ -4703,7 +4762,7 @@
         </div>
         <div class="cl-g">
           <h4>Sammaniya Samdhi Parivar</h4>
-          <p>Anilji, Arunji Bhattar</p>
+          <p>Shri Anilji, Shri Arunji Bhattar</p>
           <p class="cl-place">Mumbai</p>
         </div>
       </div>
@@ -4879,16 +4938,81 @@
     })();
     frame();
 
-    // On the 1st downward scroll (or after 6s idle), glide smoothly to the full Hawa Mahal scene.
+    // Overall synchronized 6-second auto-scroll tour: doors -> Hawa Mahal -> Save the Date -> Countdown -> Patrika -> Events -> Venue -> Closing.
     (() => {
-      let timer = null, raf = null, snapping = false, done = false, lastY = scrollY;
-      const stopAnim = () => { if (timer) { clearTimeout(timer); timer = null } if (raf) { cancelAnimationFrame(raf); raf = null } snapping = false };
+      const mh = $('mahalHint');
+      let timer = null, nextTimer = null, raf = null, nextRaf = null, snapping = false, autoNexting = false, done = false, userPaused = false, lastY = scrollY, touchY = null;
+      const setMh = on => { if (mh) mh.classList.toggle('on', on) };
+      const absY = el => el ? el.getBoundingClientRect().top + scrollY : 0;
+      const getStops = () => {
+        const list = [];
+        const content = $('content'), sd = $('savedate'), cd = $('countdown'), fold = $('scrollFold'), vn = $('venue'), cl = $('closing');
+        if (content) list.push(() => Math.round(absY(content)));
+        if (sd) list.push(() => Math.max(0, Math.round(absY(sd) - Math.max(0, (innerHeight - sd.offsetHeight) * .2))));
+        if (cd) list.push(() => Math.max(0, Math.round(absY(cd) - Math.max(0, (innerHeight - cd.offsetHeight) * .35))));
+        if (fold) list.push(() => Math.round(absY(fold) + Math.max(0, fold.offsetHeight - innerHeight) * .60));
+        document.querySelectorAll('#events .ev-day,#events .ev-scene').forEach(el => {
+          if (el.classList.contains('ev-day')) list.push(() => Math.round(absY(el)));
+          else list.push(() => Math.round(absY(el) + Math.max(0, el.offsetHeight - innerHeight) * .22));
+        });
+        if (vn) list.push(() => Math.max(0, Math.round(absY(vn) - Math.max(0, (innerHeight - vn.offsetHeight) * .22))));
+        if (cl) {
+          list.push(() => Math.round(absY(cl)));
+          list.push(() => Math.max(0, document.documentElement.scrollHeight - innerHeight));
+        }
+        return list;
+      };
+      const stopNext = () => {
+        if (nextTimer) { clearTimeout(nextTimer); nextTimer = null }
+        if (nextRaf) { cancelAnimationFrame(nextRaf); nextRaf = null }
+        autoNexting = false;
+      };
+      const stopAnim = () => {
+        if (timer) { clearTimeout(timer); timer = null }
+        if (raf) { cancelAnimationFrame(raf); raf = null }
+        snapping = false;
+        stopNext();
+      };
+      const glideTo = (targetY, dur = 1750, after) => {
+        stopNext();
+        if (scrollY >= targetY - 20) { after && after(); return }
+        if (calm) { window.scrollTo(0, targetY); after && after(); return }
+        autoNexting = true; setMh(false);
+        const startY = scrollY, t0 = performance.now();
+        const step = now => {
+          if (!autoNexting) return;
+          const u = Math.min(1, (now - t0) / dur);
+          const ease = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          window.scrollTo(0, startY + (targetY - startY) * ease);
+          if (u < 1) nextRaf = requestAnimationFrame(step);
+          else { nextRaf = null; autoNexting = false; after && after() }
+        };
+        nextRaf = requestAnimationFrame(step);
+      };
+      const scheduleNext = (delay = 6000) => {
+        if (userPaused || nextTimer || autoNexting) return;
+        const maxScroll = document.documentElement.scrollHeight - innerHeight;
+        if (scrollY >= maxScroll - 16) return;
+        nextTimer = setTimeout(() => {
+          nextTimer = null;
+          if (userPaused) return;
+          if (window.__sdBusy && window.__sdBusy()) { scheduleNext(900); return }
+          const nextY = getStops().map(fn => fn()).find(y => y > scrollY + 36);
+          if (nextY !== undefined) glideTo(nextY, 1750, () => scheduleNext(6000));
+        }, delay);
+      };
+      const syncMahalUi = () => {
+        const max = Math.max(1, $('track').offsetHeight - innerHeight);
+        const onMahal = scrollY >= max * .88 && scrollY <= max + 24;
+        setMh(onMahal && !autoNexting);
+        if (done && !userPaused) scheduleNext(6000);
+      };
       const snapToMahal = (dur = 4200) => {
         if (snapping) return;
         const max = Math.max(1, $('track').offsetHeight - innerHeight);
-        if (scrollY >= max - 8) { done = true; return }
+        if (scrollY >= max - 8) { done = true; syncMahalUi(); return }
         if (timer) { clearTimeout(timer); timer = null }
-        if (calm) { window.scrollTo(0, max); done = true; return }
+        if (calm) { window.scrollTo(0, max); done = true; syncMahalUi(); return }
         snapping = true;
         const startY = scrollY, t0 = performance.now();
         const step = now => {
@@ -4897,40 +5021,59 @@
           const ease = u < .32 ? .26 * Math.pow(u / .32, 2) : .26 + .74 * (1 - Math.pow(1 - (u - .32) / .68, 2.1));
           window.scrollTo(0, startY + (max - startY) * ease);
           if (u < 1) raf = requestAnimationFrame(step);
-          else { raf = null; snapping = false; done = true }
+          else { raf = null; snapping = false; done = true; syncMahalUi() }
         };
         raf = requestAnimationFrame(step);
       };
+      addEventListener('tour:sync', () => { stopNext(); if (!userPaused && done) scheduleNext(6000) });
       addEventListener('wheel', e => {
         const max = Math.max(1, $('track').offsetHeight - innerHeight);
-        if (e.deltaY < 0) { stopAnim(); return }
+        if (e.deltaY < 0) { userPaused = true; stopAnim(); return }
         if (e.deltaY > 0) {
           if (timer) { clearTimeout(timer); timer = null }
-          if (snapping && scrollY > max) { stopAnim(); done = true; return }
+          stopNext();
+          if (snapping && scrollY > max) { stopAnim(); done = true }
           if (!done && !snapping && scrollY < max * .75) snapToMahal(4200);
+          else if (done && !userPaused) scheduleNext(6000);
         }
       }, { passive: true });
       addEventListener('scroll', () => {
         const y = scrollY, max = Math.max(1, $('track').offsetHeight - innerHeight);
-        if (y <= 6) { done = false; lastY = y; return }
+        if (y <= 6) { done = false; userPaused = false; stopNext(); setMh(false); lastY = y; return }
         if (snapping) {
-          if (y > max + 12) { stopAnim(); done = true }
+          if (y > max + 12) { stopAnim(); done = true; syncMahalUi() }
           lastY = y; return;
         }
         if (!done && y > lastY && y < max * .75) snapToMahal(4200);
         if (y >= max - 8) done = true;
+        syncMahalUi();
         lastY = y;
       }, { passive: true });
-      addEventListener('touchstart', () => { if (snapping) stopAnim() }, { passive: true });
+      addEventListener('touchstart', e => { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null }, { passive: true });
+      addEventListener('touchmove', e => {
+        if (touchY === null || !e.touches || !e.touches[0]) return;
+        const dy = e.touches[0].clientY - touchY;
+        if (Math.abs(dy) < 10) return;
+        if (dy > 0) { userPaused = true; stopAnim() }
+        else { stopNext(); if (done && !userPaused) scheduleNext(6000) }
+      }, { passive: true });
       addEventListener('keydown', e => {
-        if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) stopAnim();
+        if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) { userPaused = true; stopAnim() }
         else if (['ArrowDown', 'PageDown', 'Space', ' '].includes(e.key)) {
+          stopNext();
           const max = Math.max(1, $('track').offsetHeight - innerHeight);
           if (!done && !snapping && scrollY < max * .75) snapToMahal(4200);
+          else if (done && !userPaused) scheduleNext(6000);
         }
       }, { passive: true });
+      if (mh) {
+        const goContent = () => glideTo(($('content') && $('content').offsetTop) || $('track').offsetHeight, 1400, () => scheduleNext(6000));
+        mh.addEventListener('click', e => { e.stopPropagation(); userPaused = false; goContent() });
+        mh.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); userPaused = false; goContent() } });
+      }
       $('stage').addEventListener('click', () => { const max = Math.max(1, $('track').offsetHeight - innerHeight); if (!done && !snapping && scrollY < max * .75) snapToMahal(4200); });
       timer = setTimeout(() => { timer = null; if (!done && !snapping && scrollY < 10) snapToMahal(4200) }, 6000);
+      syncMahalUi();
     })();
   </script>
   <script>
@@ -4995,22 +5138,24 @@
       let opened = false, drag = null, moved = 0, autoTimer = null, nextTimer = null, nextRaf = null;
       const clearAuto = () => { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null } };
       const stopNext = () => { if (nextTimer) { clearTimeout(nextTimer); nextTimer = null } if (nextRaf) { cancelAnimationFrame(nextRaf); nextRaf = null } };
-      ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, stopNext, { passive: true }));
+      ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, stopNext, { passive: true }));
       const setPull = v => card.style.setProperty('--pull', v + 'px');
+      const absY = el => el ? el.getBoundingClientRect().top + scrollY : 0;
       const scrollToFold = () => {
         const cd = $('countdown'); if (!cd) return;
-        const targetY = Math.max(0, cd.offsetTop - Math.max(0, Math.round((innerHeight - cd.offsetHeight) * .35)));
-        if (scrollY >= targetY - 20) return;
-        if (calm) { window.scrollTo(0, targetY); return }
+        const targetY = Math.max(0, Math.round(absY(cd) - Math.max(0, (innerHeight - cd.offsetHeight) * .35)));
+        if (scrollY >= targetY - 20) { dispatchEvent(new CustomEvent('tour:sync')); return }
+        if (calm) { window.scrollTo(0, targetY); dispatchEvent(new CustomEvent('tour:sync')); return }
         const startY = scrollY, t0 = performance.now(), dur = 1600;
         const step = now => {
           const u = Math.min(1, (now - t0) / dur), ease = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
           window.scrollTo(0, startY + (targetY - startY) * ease);
-          if (u < 1) nextRaf = requestAnimationFrame(step); else nextRaf = null;
+          if (u < 1) nextRaf = requestAnimationFrame(step); else { nextRaf = null; dispatchEvent(new CustomEvent('tour:sync')) }
         };
         nextRaf = requestAnimationFrame(step);
       };
       const fw = $('sdFw'), sdSec = $('savedate');
+      window.__sdBusy = () => { const r = sdSec && sdSec.getBoundingClientRect(); return Boolean(r && r.top < innerHeight * .7 && r.bottom > innerHeight * .25 && (!opened || nextTimer || nextRaf)) };
       let fwTimer = null, fwVisible = false;
       const popFirework = (px, py, delay, sc) => {
         if (!fw || calm || !Element.prototype.animate) return;
@@ -5105,7 +5250,7 @@
       // Keep Save the Date interactive; if the guest views it without pulling for 7s, open it and advance after 3.5s
       new IntersectionObserver(es => es.forEach(e => {
         if (opened) return;
-        if (e.isIntersecting) { if (!autoTimer) autoTimer = setTimeout(() => tugOpen(true), 7000); }
+        if (e.isIntersecting) { if (!autoTimer) autoTimer = setTimeout(() => tugOpen(true), 5500); }
         else clearAuto();
       }), { threshold: .45 }).observe(card);
       let lastSY = scrollY;
